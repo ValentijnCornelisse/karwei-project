@@ -1,0 +1,14 @@
+# Geheimen en lokale instellingen
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Verzamelde productdata van karwei.nl en logbestanden (alleen lokaal)
+karwei-scraper/data/
+*.log

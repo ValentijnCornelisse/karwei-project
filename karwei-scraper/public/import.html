@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import · Karwei Scraper</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="popup">
+  <main class="popup-card">
+    <div class="logo-mark" aria-hidden="true">K</div>
+    <h1 id="title">Wachten op producten…</h1>
+    <p id="msg" class="muted">Deze pop-up ontvangt de producten van de Karwei-pagina.</p>
+    <dl id="stats" class="stats" hidden>
+      <div><dt>Ontvangen</dt><dd id="s-received">0</dd></div>
+      <div><dt>Nieuw</dt><dd id="s-added">0</dd></div>
+      <div><dt>Bijgewerkt</dt><dd id="s-updated">0</dd></div>
+      <div><dt>Prijswijzigingen</dt><dd id="s-changes">0</dd></div>
+    </dl>
+    <div class="popup-actions">
+      <a class="btn primary" href="/" target="karweiScraperDashboard">Open dashboard</a>
+      <button class="btn" type="button" onclick="window.close()">Sluiten</button>
+    </div>
+  </main>
+<script>
+  const KARWEI = /^https:\/\/([a-z0-9-]+\.)*karwei\.nl$/;
+  const $ = (id) => document.getElementById(id);
+  let done = false;
+
+  window.addEventListener('message', async (e) => {
+    if (done || !KARWEI.test(e.origin) || !e.data || e.data.type !== 'karwei-scraper-import') return;
+    done = true;
+    $('title').textContent = 'Opslaan…';
+    try {
+      const res = await fetch('/api/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(e.data.payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Opslaan mislukt');
+      $('title').textContent = 'Producten opgeslagen';
+      $('msg').textContent = e.data.payload.source && e.data.payload.source.title || '';
+      $('s-received').textContent = data.received;
+      $('s-added').textContent = data.added;
+      $('s-updated').textContent = data.updated;
+      $('s-changes').textContent = data.priceChanges;
+      $('stats').hidden = false;
+      try { localStorage.setItem('karwei-scraper-updated', String(Date.now())); } catch {}
+    } catch (err) {
+      $('title').textContent = 'Er ging iets mis';
+      $('msg').textContent = err.message;
+    }
+  });
+
+  if (window.opener) {
+    window.opener.postMessage('karwei-scraper-ready', '*');
+  } else {
+    $('title').textContent = 'Geen Karwei-pagina gevonden';
+    $('msg').textContent = 'Open deze pagina via de bookmarklet op karwei.nl.';
+  }
+</script>
+</body>
+</html>

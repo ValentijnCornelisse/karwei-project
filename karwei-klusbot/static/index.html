@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klusbot</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --surface: #fff; --surface-2: #efede8; --text: #1d1c1a; --muted: #6b6862;
+    --border: #e2dfd8; --accent: #e8590c; --accent-ink: #fff; --accent-soft: #fde8dc;
+    --bad: #c0392b; --bad-soft: #f9e0dd; --star: #f2a900; --radius: 14px;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412; --surface: #1f1e1b; --surface-2: #2a2825; --text: #f1efe9; --muted: #a19d94;
+      --border: #34322e; --accent: #ff7a2f; --accent-ink: #1a0d05; --accent-soft: #3a2416;
+      --bad: #ff6b5b; --bad-soft: #3a1c18; --shadow: none; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; }
+  button, textarea { font: inherit; color: inherit; }
+  header { border-bottom: 1px solid var(--border); background: var(--bg); }
+  .bar { max-width: 860px; margin: 0 auto; padding: 0 16px; height: 60px; display: flex; align-items: center; gap: 10px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; }
+  .title { font-weight: 700; font-size: 17px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .btn { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 14px; }
+  .btn:hover { background: var(--surface-2); }
+
+  main { flex: 1; overflow-y: auto; }
+  .chat { max-width: 860px; margin: 0 auto; padding: 24px 16px 12px; display: flex; flex-direction: column; gap: 16px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { justify-content: flex-end; }
+  .bubble { max-width: min(680px, 88%); padding: 12px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); overflow-wrap: anywhere; }
+  .msg.user .bubble { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); border-bottom-right-radius: 4px; }
+  .msg.bot .bubble { border-bottom-left-radius: 4px; }
+  .msg.error .bubble { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+  .avatar { width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+  .bubble h3, .bubble h4 { margin: 12px 0 4px; font-size: 15px; }
+  .bubble h3:first-child, .bubble h4:first-child { margin-top: 0; }
+  .bubble p { margin: 0 0 8px; } .bubble p:last-child { margin-bottom: 0; }
+  .bubble ul, .bubble ol { margin: 4px 0 8px; padding-left: 20px; }
+  .bubble code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  .pid { font-size: 12px; color: var(--muted); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .card:hover { border-color: var(--accent); }
+  .card .img { aspect-ratio: 4/3; background: #fff; display: grid; place-items: center; padding: 8px; }
+  .card img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .card .body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .card .name { font-size: 13px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .price { font-weight: 800; margin-top: auto; padding-top: 4px; }
+  .card .club { font-size: 12px; background: var(--accent-soft); border-radius: 6px; padding: 2px 6px; width: fit-content; }
+
+  .welcome { text-align: center; padding: 28px 8px 8px; }
+  .welcome h1 { font-size: 24px; margin: 8px 0 4px; }
+  .welcome p { color: var(--muted); margin: 0 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+  .chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite both; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  footer { border-top: 1px solid var(--border); background: var(--bg); }
+  form { max-width: 860px; margin: 0 auto; padding: 12px 16px 16px; display: flex; gap: 8px; align-items: flex-end; }
+  textarea { flex: 1; resize: none; overflow-y: hidden; min-height: 46px; max-height: 180px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+  textarea:focus-visible, .btn:focus-visible, .chip:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
+  .send { height: 46px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; }
+  .send:disabled { opacity: .5; cursor: default; }
+  .notice { max-width: 860px; margin: 12px auto 0; padding: 10px 14px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-size: 14px; }
+  .notice[hidden] { display: none; }
+  @media (max-width: 600px) { .sub { display: none; } .bubble { max-width: 92%; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo" aria-hidden="true">K</div>
+    <div><div class="title">Klusbot</div><div class="sub" id="sub">Klusadvies met producten uit je scraper</div></div>
+    <div class="spacer"></div>
+    <button class="btn" id="reset" type="button">Nieuw gesprek</button>
+  </div>
+</header>
+
+<main id="scroll">
+  <div class="notice" id="notice" hidden></div>
+  <div class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="logo" style="margin:0 auto" aria-hidden="true">K</div>
+      <h1>Welke klus ga je doen?</h1>
+      <p>Vertel wat je wilt maken of opknappen; ik zoek de spullen die je nodig hebt.</p>
+      <div class="chips">
+        <button class="chip" type="button">Ik wil een schutting van 5 meter plaatsen</button>
+        <button class="chip" type="button">Een tussenwandje van gipsplaat maken in mijn zolder</button>
+        <button class="chip" type="button">Mijn tuinvlonder van 3x4 meter vervangen</button>
+        <button class="chip" type="button">Welke accuboormachine past bij een beginner?</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <form id="form">
+    <textarea id="input" rows="1" placeholder="Beschrijf je klus…" aria-label="Bericht"></textarea>
+    <button class="send" id="send" type="submit">Verstuur</button>
+  </form>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const euro = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let threadId = null;
+  try { threadId = sessionStorage.getItem('klusbot-thread'); } catch {}
+  let busy = false;
+
+  /* Kleine, veilige markdown-weergave: eerst escapen, dan opmaak toevoegen. */
+  function md(text) {
+    const inline = (s) => esc(s)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\[([A-Z]\d{4,})\]/g, '<span class="pid">[$1]</span>');
+    const out = [];
+    let list = null;
+    const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+    for (const raw of text.split('\n')) {
+      const line = raw.trimEnd();
+      let m;
+      if (!line.trim()) { close(); continue; }
+      if ((m = line.match(/^#{1,3}\s+(.*)/))) { close(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
+      if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+      if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+      close();
+      out.push(`<p>${inline(line)}</p>`);
+    }
+    close();
+    return out.join('');
+  }
+
+  function card(p) {
+    return `<a class="card" href="${esc(p.url)}" target="_blank" rel="noopener">
+      <div class="img">${p.afbeelding ? `<img src="${esc(p.afbeelding)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+      <div class="body">
+        <div class="name">${esc(p.naam)}</div>
+        <div class="price">${p.vanaf_prijs ? '<small>vanaf </small>' : ''}${p.prijs != null ? euro.format(p.prijs) : ''}</div>
+        ${p.club_karwei_prijs ? `<div class="club">${euro.format(p.club_karwei_prijs)} met Club Karwei</div>` : ''}
+      </div></a>`;
+  }
+
+  function add(role, html) {
+    $('welcome')?.remove();
+    const el = document.createElement('div');
+    el.className = 'msg ' + role;
+    el.innerHTML = (role === 'user' ? '' : '<div class="avatar" aria-hidden="true">K</div>') + `<div class="bubble">${html}</div>`;
+    $('chat').appendChild(el);
+    $('scroll').scrollTop = $('scroll').scrollHeight;
+    return el;
+  }
+
+  async function send(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    busy = true;
+    $('send').disabled = true;
+    add('user', esc(text).replace(/\n/g, '<br>'));
+    $('input').value = '';
+    autosize();
+    const typing = add('bot', '<span class="typing" aria-label="Klusbot denkt na"><span></span><span></span><span></span></span>');
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, thread_id: threadId }),
+      });
+      const data = await res.json();
+      typing.remove();
+      if (!res.ok) throw new Error(data.detail || 'Er ging iets mis.');
+      threadId = data.thread_id;
+      try { sessionStorage.setItem('klusbot-thread', threadId); } catch {}
+      add('bot', md(data.antwoord) + (data.producten.length ? `<div class="cards">${data.producten.map(card).join('')}</div>` : ''));
+    } catch (err) {
+      typing.remove();
+      add('error', esc(err.message || 'Kon de server niet bereiken.'));
+    } finally {
+      busy = false;
+      $('send').disabled = false;
+      $('input').focus();
+    }
+  }
+
+  function autosize() {
+    const t = $('input');
+    t.style.height = 'auto';
+    t.style.height = Math.min(t.scrollHeight, 180) + 'px';
+    t.style.overflowY = t.scrollHeight > 180 ? 'auto' : 'hidden';
+  }
+
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); send($('input').value); });
+  $('input').addEventListener('input', autosize);
+  $('input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('input').value); }
+  });
+  document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => send(c.textContent)));
+  $('reset').addEventListener('click', () => {
+    threadId = null;
+    try { sessionStorage.removeItem('klusbot-thread'); } catch {}
+    location.reload();
+  });
+
+  fetch('/api/status').then((r) => r.json()).then((s) => {
+    $('sub').textContent = `${s.producten.toLocaleString('nl-NL')} producten`;
+    if (!(s.klaar ?? s.api_sleutel)) {
+      $('notice').hidden = false;
+      $('notice').textContent = s.melding || 'Het taalmodel is nog niet klaar.';
+    }
+    if (!s.producten) {
+      $('notice').hidden = false;
+      $('notice').textContent = 'Geen producten gevonden. Verzamel eerst producten met de Karwei Scraper.';
+    }
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karwei Scraper</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><div class="logo-mark" aria-hidden="true">K</div>Karwei Scraper</div>
+    <div class="spacer"></div>
+    <button class="btn" id="toggle-install" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+      <span class="label">Bookmarklet</span>
+    </button>
+    <button class="btn primary" id="open-feed" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21V9m0 0-4 4m4-4 4 4M4 3h16"/></svg>
+      <span class="label">Feed importeren</span>
+    </button>
+    <a class="btn" id="export" href="/api/export.csv">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>
+      <span class="label">Exporteer CSV</span>
+    </a>
+    <button class="btn danger" id="clear" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+      <span class="label">Alles wissen</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Overzicht">
+    <div class="kpi"><div class="label">Producten</div><div class="value" id="k-total">0</div></div>
+    <div class="kpi"><div class="label">In de aanbieding</div><div class="value" id="k-promo">0</div></div>
+    <div class="kpi"><div class="label">Prijs gewijzigd</div><div class="value" id="k-changed">0</div></div>
+    <div class="kpi"><div class="label">Laatst bijgewerkt</div><div class="value small" id="k-last">–</div></div>
+  </section>
+
+  <section class="acties" id="acties" hidden aria-live="polite">
+    <div class="acties-head">
+      <div>
+        <h2>Actiecontrole</h2>
+        <p class="muted" id="acties-sub">Elke maandag automatisch.</p>
+      </div>
+      <button class="btn" id="acties-nu" type="button">Nu controleren</button>
+    </div>
+    <div id="acties-body"></div>
+  </section>
+
+  <section class="install" id="install">
+    <div>
+      <h2>Zo verzamel je producten</h2>
+      <ol>
+        <li>Sleep de oranje knop naar je bladwijzerbalk (Ctrl+Shift+B laat die zien).</li>
+        <li>Open op <a href="https://www.karwei.nl" target="_blank" rel="noopener">karwei.nl</a> een zoekresultaat- of categoriepagina.</li>
+        <li>Scroll naar beneden zodat alle producten geladen zijn en klik op de bladwijzer.</li>
+        <li>Er opent een pop-up die de producten hier opslaat. Doe dit opnieuw om prijzen bij te werken.</li>
+      </ol>
+    </div>
+    <div>
+      <a class="bookmarklet" id="bookmarklet" href="#" title="Sleep naar je bladwijzerbalk">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        Karwei → Scraper
+      </a>
+      <div class="hint">Slepen, niet klikken</div>
+    </div>
+  </section>
+
+  <section class="toolbar" aria-label="Filters">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="Zoek op naam, merk of EAN…" aria-label="Zoeken">
+    </label>
+    <select id="category" aria-label="Categorie"><option value="">Alle categorieën</option></select>
+    <select id="brand" aria-label="Merk"><option value="">Alle merken</option></select>
+    <select id="sort" aria-label="Sorteren">
+      <option value="recent">Laatst gezien</option>
+      <option value="price-asc">Prijs laag → hoog</option>
+      <option value="price-desc">Prijs hoog → laag</option>
+      <option value="discount">Hoogste korting</option>
+      <option value="change">Grootste prijsdaling</option>
+      <option value="rating">Beste beoordeling</option>
+      <option value="name">Naam A–Z</option>
+    </select>
+    <label class="check"><input type="checkbox" id="only-promo"> Alleen aanbiedingen</label>
+    <label class="check"><input type="checkbox" id="only-changed"> Prijs gewijzigd</label>
+  </section>
+
+  <div class="result-line"><span id="count">0 producten</span><span id="avg"></span></div>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="more-row"><button class="btn" id="more" type="button" hidden>Toon meer</button></div>
+
+  <section class="imports" id="imports" hidden>
+    <h2>Recente imports</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Tijd</th><th>Pagina</th><th>Ontvangen</th><th>Nieuw</th><th>Prijswijzigingen</th></tr></thead>
+        <tbody id="imports-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="feed-dialog" aria-labelledby="feed-title">
+  <form method="dialog" class="dialog-head">
+    <h2 id="feed-title">Productfeed importeren</h2>
+    <button class="icon-btn" value="close" aria-label="Sluiten">✕</button>
+  </form>
+  <p class="muted">Importeer het volledige Karwei-assortiment uit een productfeed van een affiliate-netwerk
+    (bijv. Daisycon of TradeTracker). XML, CSV, TSV en JSON werken, ook als .gz.</p>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" class="tab" id="tab-file" aria-selected="true">Bestand</button>
+    <button type="button" role="tab" class="tab" id="tab-url" aria-selected="false">Downloadlink</button>
+  </div>
+
+  <div id="pane-file">
+    <label class="drop" id="drop">
+      <input type="file" id="feed-file" accept=".xml,.csv,.tsv,.txt,.json,.gz">
+      <b id="drop-label">Kies een feedbestand</b>
+      <span class="muted">of sleep het hierheen</span>
+    </label>
+  </div>
+  <div id="pane-url" hidden>
+    <label class="field">
+      <span>Feed-URL</span>
+      <input type="url" id="feed-url" placeholder="https://…/productfeed.xml">
+    </label>
+    <p class="hint-small muted">De lokale server downloadt de feed. Grote feeds kunnen een paar minuten duren.</p>
+  </div>
+
+  <div id="feed-status" class="feed-status" hidden></div>
+
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="feed-cancel">Annuleren</button>
+    <button class="btn primary" type="button" id="feed-start" disabled>Importeren</button>
+  </div>
+</dialog>
+
+<section class="bot-chat" id="bot-chat" aria-label="Klusbot" hidden>
+  <header class="bot-head">
+    <div class="logo-mark small" aria-hidden="true">K</div>
+    <div class="bot-title"><b>Klusbot</b><span id="bot-sub">Klusadvies met AI</span></div>
+    <button class="icon-btn" id="bot-new" type="button" title="Nieuw gesprek" aria-label="Nieuw gesprek">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
+    </button>
+    <button class="icon-btn" id="bot-close" type="button" aria-label="Chat sluiten">✕</button>
+  </header>
+  <div class="bot-msgs" id="bot-msgs" aria-live="polite">
+    <div class="bot-welcome" id="bot-welcome">
+      <p><b>Welke klus ga je doen?</b><br>Ik zoek de spullen die je nodig hebt uit je verzamelde producten.</p>
+      <div class="bot-chips">
+        <button type="button" class="bot-chip">Schutting van 5 meter plaatsen</button>
+        <button type="button" class="bot-chip">Tussenwand van gipsplaat maken</button>
+        <button type="button" class="bot-chip">Welke accuboormachine voor een beginner?</button>
+      </div>
+    </div>
+  </div>
+  <form class="bot-form" id="bot-form">
+    <textarea id="bot-input" rows="1" placeholder="Beschrijf je klus…" aria-label="Bericht aan de Klusbot"></textarea>
+    <button class="bot-send" id="bot-send" type="submit" aria-label="Verstuur">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+</section>
+
+<button class="bot-fab" id="bot-fab" type="button" aria-label="Open de Klusbot" aria-expanded="false" aria-controls="bot-chat" title="Klusbot: klusadvies met AI">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>
+    <path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>
+  </svg>
+</button>
+<script src="/app.js"></script>
+</body>
+</html>
