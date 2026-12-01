@@ -36,6 +36,31 @@ Llama 3.1 8B, lokaal via Ollama: gratis en zonder API-sleutel. Zie
 Klik later opnieuw op dezelfde pagina om prijzen bij te werken. Prijswijzigingen
 worden per product bijgehouden (zie "Prijsgeschiedenis" op een kaart).
 
+## Niet vergeten (pro-actieve aanraders)
+
+Bij alles wat te koop is, laat het dashboard zien wat je vaak vergeet. Een paar voorbeelden:
+
+| Je bekijkt | Niet vergeten |
+|---|---|
+| verf | ontvetter, schuurpapier, kwast, schilderstape, afdekfolie |
+| barbecue | houtskool, aanmaakblokjes, hoes, barbecuehandschoen |
+| boormachine, schroeven | boren, pluggen, bits, waterpas |
+| binnendeur | deurklink, scharnieren, rolmaat |
+| laminaat, PVC | ondervloer, plinten, rolmaat |
+| kerstverlichting | verlengsnoer, batterijen |
+
+- **Bovenaan de resultaten** staat bij een zoekopdracht of categorie "Ga je …? Niet vergeten:"
+  met per aanrader een echt product, de prijs en waarom je het nodig hebt.
+- **Op elke productkaart** staan knopjes "Niet vergeten". Een klik toont die hele categorie
+  (bijv. alle boren); het groene label erboven haalt dat filter weer weg.
+- **"Vraag de Klusbot"** opent de chat met je klus al ingevuld.
+
+De regels staan in `public/aanraders.json` en gelden ook voor de Klusbot. **Elke** categorie
+in de winkel valt onder een regel, of staat bewust onder `zonderAanraders` met een reden
+(bijv. een elektrische kachel hoort niet aan een verlengsnoer). De tests van de Klusbot
+controleren dat, en dat elke aanrader een echt product vindt. Verzamel je een nieuwe
+categorie, dan meldt de test welke regel er nog bij moet.
+
 ## Volledig assortiment via een productfeed
 
 Let op: het Karwei-affiliateprogramma (TradeTracker) staat volgens een
@@ -85,6 +110,8 @@ als CSV (puntkomma-gescheiden, opent direct goed in Nederlandse Excel).
 - `start.bat` – start de scraper en de Klusbot samen
 - `public/bookmarklet.src.js` – de scraper die in je browser op karwei.nl draait
 - `public/import.html` – pop-up die de data van de bookmarklet ontvangt
-- `public/index.html`, `app.js`, `style.css` – het dashboard
+- `public/index.html`, `app.js`, `style.css` – het dashboard (organische stijl: zachte
+  vormen, warme kleuren en rustige animaties; minder beweging als je systeem dat vraagt)
+- `public/aanraders.json` – welke producten je bij welke klus niet moet vergeten
 
 Gebruik het voor persoonlijk gebruik en houd rekening met de voorwaarden van Karwei.

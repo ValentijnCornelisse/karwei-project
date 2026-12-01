@@ -33,6 +33,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel, Field
 
+import aanraders
 import products
 
 # Standaard: Llama, lokaal via Ollama (gratis, geen API-sleutel nodig).
@@ -194,15 +195,30 @@ def bereken(regels: list[LijstRegel | dict]) -> dict:
     return {"regels": lijst, "totaal": round(totaal, 2), "totaal_club": round(totaal_club, 2), "onbekend": onbekend}
 
 
-def opmaak(afronding: Afronding, ontbreekt_extra: list[str] | None = None) -> str:
-    """Maakt het eindantwoord. Alle namen en bedragen komen uit de data, niet uit het model."""
+def opmaak_aanraders(extra: list[dict], totaal: float | None = None) -> list[str]:
+    """Het blok 'Niet vergeten': pro-actieve aanraders (bijv. ontvetter bij schilderen)."""
+    if not extra:
+        return []
+    uit = ["\n## Niet vergeten"]
+    for a in extra:
+        p = a["product"]
+        uit.append(f"- **{a['naam']}**: {p['naam']} [{p['id']}], {euro(p['prijs'])}\n  {a['waarom']}")
+    if totaal is not None:
+        uit.append(f"\nTotaal met deze aanraders: {euro(totaal + sum(a['product']['prijs'] for a in extra))}")
+    return uit
+
+
+def opmaak(afronding: Afronding, ontbreekt_extra: list[str] | None = None, extra: list[dict] | None = None) -> str:
+    """Maakt het eindantwoord. Alle namen en bedragen komen uit de data, niet uit het model.
+    extra: pro-actieve aanraders uit aanraders.py (worden apart getoond, 1 stuk per stuk)."""
     lijst = bereken(afronding.regels)
     ontbreekt = list(dict.fromkeys([*(ontbreekt_extra or []), *afronding.ontbreekt]))
     if not lijst["regels"]:
         tekst = "Sorry, ik vond in de verzamelde producten niets dat bij deze klus past."
         if ontbreekt:
             tekst += " Niet gevonden: " + ", ".join(ontbreekt) + "."
-        return tekst + " Kun je de klus iets anders omschrijven?"
+        tekst += " Kun je de klus iets anders omschrijven?"
+        return "\n".join([tekst, *opmaak_aanraders(extra or [])])
     uit = ["## Boodschappenlijst"]
     for r in lijst["regels"]:
         p = r["product"]
@@ -219,6 +235,7 @@ def opmaak(afronding: Afronding, ontbreekt_extra: list[str] | None = None) -> st
         uit.append("\nNiet in de verzamelde producten gevonden: " + ", ".join(ontbreekt) + ".")
     if lijst["onbekend"]:
         uit.append(f"\nLet op: {len(lijst['onbekend'])} gekozen product(en) bestaan niet in de data en zijn weggelaten.")
+    uit += opmaak_aanraders(extra or [], lijst["totaal"])
     if afronding.kluswijzers:
         uit.append("\n## Kluswijzers")
         uit += [f"- {k}" for k in afronding.kluswijzers[:4]]
@@ -235,6 +252,11 @@ def gesprek_als_tekst(berichten, max_berichten: int = 12) -> str:
         elif m.type == "ai" and m.text.strip():
             regels.append(f"ADVISEUR: {m.text.strip()[:800]}")
     return "\n".join(regels)
+
+
+def klant_tekst(berichten) -> str:
+    """Alleen wat de klant zelf schreef (om de klus te herkennen voor de aanraders)."""
+    return " ".join(m.text for m in berichten if m.type == "human")
 
 
 # ---------------------------------------------------------------------------
@@ -293,7 +315,12 @@ def build_graph(llm=None, checkpointer=None, planner=None, kiezer=None):
         plan = plan if isinstance(plan, Plan) else Plan(**plan)
         if plan.vragen and not plan.onderdelen:
             vragen = "\n".join(f"{i}. {v}" for i, v in enumerate(plan.vragen[:3], 1))
-            return {"plan": plan.model_dump(), "messages": [AIMessage("Om je goed te helpen heb ik nog een paar vragen:\n" + vragen)]}
+            tekst = "Om je goed te helpen heb ik nog een paar vragen:\n" + vragen
+            # Pro-actief: ook als de klus nog vaag is, noemen we alvast wat je vaak vergeet.
+            tip = aanraders.tip_tekst(klant_tekst(state["messages"]))
+            if tip:
+                tekst += "\n\n" + tip
+            return {"plan": plan.model_dump(), "messages": [AIMessage(tekst)]}
         return {"plan": plan.model_dump()}
 
     def na_plannen(state: KlusState):
@@ -329,7 +356,16 @@ def build_graph(llm=None, checkpointer=None, planner=None, kiezer=None):
         keuze.ontbreekt = [namen[o.lower()] for o in keuze.ontbreekt
                            if o.lower() in namen and namen[o.lower()] not in gekozen_onderdelen]
         leeg = [r["onderdeel"] for r in state["resultaten"] if not r["producten"]]
-        return {"messages": [AIMessage(opmaak(keuze, leeg))]}
+        # Pro-actief: wat de klant bij deze klus vaak vergeet (bijv. ontvetter en schuurpapier
+        # bij schilderen). Wat al op de lijst staat, slaan we over.
+        # Dat werkt voor alles wat te koop is: op de woorden in de vraag én op de categorie
+        # van elk gekozen product (barbecue -> houtskool, boormachine -> boren en pluggen).
+        gekozen = [p for p in (products.get(schoon_id(x.product_id)) for x in keuze.regels) if p]
+        al_gekozen = [r["onderdeel"] for r in state["resultaten"]] + [o["zoekterm"] for o in state["plan"]["onderdelen"]]
+        al_gekozen += [p["naam"] for p in gekozen]
+        extra = aanraders.aanraders_voor(klant_tekst(state["messages"]), al_gekozen,
+                                         [p.get("categorie") or "" for p in gekozen])
+        return {"messages": [AIMessage(opmaak(keuze, leeg, extra))]}
 
     graaf = StateGraph(KlusState)
     graaf.add_node("plannen", plannen)

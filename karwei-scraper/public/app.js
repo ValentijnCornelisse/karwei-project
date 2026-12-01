@@ -72,6 +72,7 @@
     const onlyChanged = $('only-changed').checked;
     const list = products.filter((p) => {
       if (cat && p.category !== cat) return false;
+      if (prefixFilter && !(p.category || '').startsWith(prefixFilter)) return false;
       if (brand && p.brand !== brand) return false;
       if (onlyPromo && !isPromo(p)) return false;
       if (onlyChanged && priceChange(p) === 0) return false;
@@ -91,8 +92,113 @@
     return list.sort(sorters[$('sort').value] || sorters.recent);
   }
 
+  /* ---------- pro-actieve aanraders ("niet vergeten") ---------- */
+  // Zelfde regels als de Klusbot: public/aanraders.json. Ze gelden voor alles wat te koop is:
+  // bij verf ontvetter en schuurpapier, bij een barbecue houtskool, bij een boormachine boren ...
+  let klussen = [];
+  let prefixFilter = null; // gezet door een "Niet vergeten"-knopje: toont die hele categorie
+  const woordRe = (k) => (k._re ||= k.woorden.map((w) => new RegExp(w, 'i')));
+  const klusVoorTekst = (t) => (t ? klussen.filter((k) => woordRe(k).some((re) => re.test(t))) : []);
+  const klusVoorCategorie = (c) => (c ? klussen.filter((k) => k.categorieen.some((pre) => c.startsWith(pre))) : []);
+  const zelfde = (a, p) => (p.category || '').startsWith(a.categorie) && (!a.zoekterm || (` ${p.name.toLowerCase()} `).includes(a.zoekterm));
+  // Voor een productkaart: lijkt dit product al op de aanrader? ("alles in 1 mortel" telt als "Metselmortel")
+  const gedekt = (a, p) => zelfde(a, p) || ((p.category || '').startsWith(a.categorie) && [a.naam.toLowerCase().slice(0, 6), a.naam.toLowerCase().slice(-6)].some((d) => p.name.toLowerCase().includes(d)));
+  const kort = (c) => c.split('/').pop();
+
+  /* Beste product voor een aanrader (zelfde keuze als de Klusbot): uit de categorie, naam bevat
+     de zoekterm, veel goede reviews eerst, bij gelijkspel de goedkoopste. */
+  const keuzeCache = new Map();
+  function aanraderProduct(a) {
+    const key = a.categorie + '|' + (a.zoekterm || '');
+    if (keuzeCache.has(key)) return keuzeCache.get(key);
+    const score = (p) => (p.rating || 0) * Math.min(p.reviews || 0, 20);
+    const best = products.filter((p) => p.price != null && zelfde(a, p))
+      .sort((x, y) => score(y) - score(x) || x.price - y.price)[0] || null;
+    keuzeCache.set(key, best);
+    return best;
+  }
+
+  /* Alle aanraders van een of meer klussen, zonder dubbele en zonder wat er al staat. */
+  function verzamel(ks, eigen = null, max = 6, lijst = null, zoektekst = '') {
+    const uit = [];
+    for (const k of ks) for (const a of k.aanraders) {
+      if (uit.length >= max || uit.some((x) => x.a.naam === a.naam)) continue;
+      if (eigen && gedekt(a, eigen)) continue;
+      // Wat je nu al bekijkt (bijv. zoeken op "schroef"), hoef je niet nog eens aangeraden te krijgen.
+      if (lijst && lijst.length && lijst.filter((p) => gedekt(a, p)).length >= lijst.length / 2) continue;
+      if (zoektekst && ((a.zoekterm && zoektekst.includes(a.zoekterm.trim())) ||
+        (a.naam.toLowerCase().startsWith(zoektekst.slice(0, 6)) && a.naam.length <= zoektekst.length + 3))) continue;
+      const p = aanraderProduct(a);
+      if (p) uit.push({ a, p });
+    }
+    return uit;
+  }
+
+  /* Welke klus hoort bij wat je nu bekijkt? Eerst de zoekwoorden, dan de gekozen categorie,
+     en anders de categorie waar de meeste zoekresultaten in zitten. */
+  function huidigeKlussen(list) {
+    const q = $('q').value.trim();
+    let ks = klusVoorTekst(q);
+    if (!ks.length) ks = klusVoorCategorie($('category').value || prefixFilter || '');
+    if (!ks.length && (q || prefixFilter) && list.length) {
+      const tel = {};
+      list.forEach((p) => { tel[p.category] = (tel[p.category] || 0) + 1; });
+      const [top, n] = Object.entries(tel).sort((a, b) => b[1] - a[1])[0];
+      if (n / list.length >= 0.5) ks = klusVoorCategorie(top);
+    }
+    return ks;
+  }
+
+  function renderTips(list) {
+    const box = $('tips');
+    const ks = huidigeKlussen(list);
+    const items = verzamel(ks, null, 6, list, $('q').value.trim().toLowerCase());
+    if (!items.length) { box.hidden = true; box.dataset.klus = ''; return; }
+    const sleutel = ks.map((k) => k.klus).join('+') + ':' + items.map((x) => x.a.naam).join(',');
+    if (box.dataset.klus === sleutel && !box.hidden) return; // niet opnieuw animeren bij elke toetsaanslag
+    box.dataset.klus = sleutel;
+    $('tips-title').textContent = ks[0].titel + ' Niet vergeten:';
+    $('tips-row').innerHTML = items.map(({ a, p }, i) => `
+      <a class="tip" style="--i:${i}" href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.name)}">
+        <span class="tip-img">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+        <span class="tip-txt">
+          <b>${esc(a.naam)}</b>
+          <span class="tip-why">${esc(a.waarom)}</span>
+          <span class="tip-prod"><span class="nm">${esc(p.name)}</span><b>${euro.format(p.price)}</b></span>
+        </span>
+      </a>`).join('');
+    box.hidden = false;
+  }
+
+  /* Kleine regel op elke productkaart: "Niet vergeten: Houtskool · Aanmaakblokjes · Hoes". */
+  function vergeetRegel(p) {
+    const items = verzamel(klusVoorCategorie(p.category || ''), p, 4);
+    if (!items.length) return '';
+    return `<div class="vergeet"><span>Niet vergeten:</span>${items
+      .map(({ a }) => `<button type="button" data-cat="${esc(a.categorie)}" data-zoek="${esc((a.zoekterm || '').trim())}" title="${esc(a.waarom)}">${esc(a.naam)}</button>`).join('')}</div>`;
+  }
+
+  /* "Ga je schilderen?" -> "Ik ga schilderen. Wat heb ik allemaal nodig?" */
+  const alsVraag = (titel) => {
+    const m = titel.match(/^(Ga|Bouw|Leg|Werk) je (.*)\?$/);
+    return (m ? `Ik ${m[1].toLowerCase()} ${m[2]}.` : `Ik wil dit: ${titel.replace(/\?$/, '')}.`) + ' Wat heb ik allemaal nodig?';
+  };
+  $('tips-bot').addEventListener('click', () => {
+    const k = klussen.find((x) => x.klus === $('tips').dataset.klus.split(/[+:]/)[0]);
+    botToggle(true);
+    botInput.value = k ? alsVraag(k.titel) : '';
+    botAutosize();
+  });
+
+  function setPrefix(cat) {
+    prefixFilter = cat;
+    $('prefix-pill').hidden = !cat;
+    if (cat) $('prefix-label').textContent = kort(cat);
+  }
+  $('prefix-pill').addEventListener('click', () => { setPrefix(null); shown = PAGE; render(); });
+
   /* ---------- render ---------- */
-  function card(p) {
+  function card(p, i = 0) {
     const change = priceChange(p);
     const disc = effectiveDiscount(p);
     const badges = [];
@@ -107,7 +213,7 @@
       .map((h) => `<li>${dateFmt.format(new Date(h.t))}: ${h.price != null ? euro.format(h.price) : '–'}${h.clubPrice != null ? ` (club ${euro.format(h.clubPrice)})` : ''}</li>`).join('');
 
     return `
-      <article class="card">
+      <article class="card" style="--i:${Math.min(i, 16)}">
         <div class="media">
           ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="noimg">Geen afbeelding</span>'}
           ${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}
@@ -127,21 +233,25 @@
           ${p.actieTot && isPromo(p) ? `<div class="actie-tot">Actie t/m ${dayFmt.format(new Date(p.actieTot + 'T12:00:00'))}</div>` : ''}
           ${p.actieVerlopenOp ? `<div class="actie-tot verlopen">Actie verlopen (t/m ${dayFmt.format(new Date(p.verlopenActie?.actieTot + 'T12:00:00'))})</div>` : ''}
           ${p.history && p.history.length > 1 ? `<details><summary>Prijsgeschiedenis (${p.history.length})</summary><ul>${history}</ul></details>` : ''}
+          ${vergeetRegel(p)}
         </div>
       </article>`;
   }
 
-  function render() {
+  function render(quiet = false) {
     const list = filtered();
     const grid = $('grid');
+    // Kaarten schuiven alleen zacht binnen bij een nieuwe zoekopdracht, niet bij stil verversen.
+    grid.classList.toggle('quiet', quiet);
     if (!products.length) {
       grid.innerHTML = '<div class="empty"><b>Nog geen producten</b>Gebruik de bookmarklet op een Karwei-pagina om producten te verzamelen.</div>';
     } else if (!list.length) {
       grid.innerHTML = '<div class="empty"><b>Geen resultaten</b>Pas je zoekterm of filters aan.</div>';
     } else {
       // Bij een volledige feed (tienduizenden producten) tonen we ze in porties.
-      grid.innerHTML = list.slice(0, shown).map(card).join('');
+      grid.innerHTML = list.slice(0, shown).map((p, i) => card(p, i)).join('');
     }
+    renderTips(list);
     const rest = list.length - Math.min(shown, list.length);
     $('more').hidden = rest <= 0;
     $('more').textContent = `Toon meer (${rest.toLocaleString('nl-NL')} resterend)`;
@@ -200,16 +310,17 @@
     }
   });
 
-  async function load() {
+  async function load(quiet = false) {
     const [data, acties] = await Promise.all([
       fetch('/api/products').then((r) => r.json()),
       fetch('/api/acties').then((r) => r.json()).catch(() => null),
     ]);
     products = data.products || [];
+    keuzeCache.clear();
     imports = data.imports || [];
     refreshFilters();
     if (prefs.installHidden === undefined) $('install').hidden = products.length > 0;
-    render();
+    render(quiet);
     renderActies(acties);
   }
 
@@ -218,6 +329,7 @@
   ['q', 'category', 'brand', 'sort', 'only-promo', 'only-changed'].forEach((id) =>
     $(id).addEventListener(id === 'q' ? 'input' : 'change', () => {
       if (id === 'sort') { prefs.sort = $('sort').value; savePrefs(); }
+      if (id === 'category' && $('category').value) setPrefix(null);
       shown = PAGE;
       clearTimeout(searchTimer);
       // Zoeken door tienduizenden producten: even wachten tot er niet meer getypt wordt.
@@ -242,6 +354,17 @@
   });
 
   $('grid').addEventListener('click', async (e) => {
+    const zoek = e.target.closest('[data-cat]');
+    if (zoek) {
+      // Toon de hele categorie van de aanrader (bijv. alle boren), met de zoekterm als die er is.
+      $('q').value = zoek.dataset.zoek;
+      $('category').value = '';
+      setPrefix(zoek.dataset.cat);
+      shown = PAGE;
+      render();
+      $('q').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const btn = e.target.closest('[data-remove]');
     if (!btn) return;
     await fetch('/api/products/' + encodeURIComponent(btn.dataset.remove), { method: 'DELETE' });
@@ -252,7 +375,7 @@
 
   /* Pop-up meldt een nieuwe import via localStorage → automatisch verversen. */
   window.addEventListener('storage', (e) => { if (e.key === 'karwei-scraper-updated') load(); });
-  window.addEventListener('focus', load);
+  window.addEventListener('focus', () => load(true));
 
   /* ---------- productfeed importeren ---------- */
   const dlg = $('feed-dialog');
@@ -482,5 +605,6 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !botEl.hidden && !dlg.open) botToggle(false); });
 
   setupBookmarklet();
+  fetch('/aanraders.json').then((r) => r.json()).then((d) => { klussen = d.klussen || []; render(); }).catch(() => {});
   load();
 })();

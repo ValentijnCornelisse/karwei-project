@@ -85,9 +85,67 @@ def test_api(product_id):
     assert s["producten"] > 0 and s["model"] == agent.MODEL and "klaar" in s
     r = c.post("/api/chat", json={"message": "Ik wil een schutting van 5 meter"}).json()
     assert r["thread_id"] and product_id in r["antwoord"]
-    assert [p["id"] for p in r["producten"]] == [product_id], "productkaart ontbreekt"
+    assert [p["id"] for p in r["producten"]][0] == product_id, "productkaart ontbreekt"
     assert c.post("/api/chat", json={"message": ""}).status_code == 422
     print("ok  web-API: /, /api/status, /api/chat met productkaarten")
+
+
+def test_aanraders():
+    """Pro-actief: wie gaat schilderen, krijgt ontvetter en schuurpapier aangeboden."""
+    import aanraders
+
+    verf = agent.zoek_producten.invoke({"zoekterm": "muurverf"})[0]["product_id"]
+    schuur = agent.zoek_producten.invoke({"zoekterm": "schuurpapier"})[0]["product_id"]
+    plannen = iter([
+        agent.Plan(onderdelen=[{"naam": "muurverf", "zoekterm": "muurverf"}], vragen=[]),
+        agent.Plan(onderdelen=[{"naam": "muurverf", "zoekterm": "muurverf"}, {"naam": "schuurpapier", "zoekterm": "schuurpapier"}], vragen=[]),
+        agent.Plan(onderdelen=[], vragen=["Hoeveel m² muur is het?"]),
+    ])
+    keuzes = iter([
+        agent.Afronding(regels=[{"product_id": verf, "aantal": 2}], ontbreekt=[], kluswijzers=[]),
+        agent.Afronding(regels=[{"product_id": verf, "aantal": 2}, {"product_id": schuur, "aantal": 1}], ontbreekt=[], kluswijzers=[]),
+    ])
+    g = agent.build_graph(planner=lambda _t: next(plannen), kiezer=lambda _t: next(keuzes))
+
+    tekst = g.invoke({"messages": [("user", "Ik wil mijn woonkamer schilderen, 40 m² muur")]},
+                     {"configurable": {"thread_id": "a1"}})["messages"][-1].text
+    blok = tekst.split("## Niet vergeten")[1]
+    for naam in ("Ontvetter", "Schuurpapier", "Schilderstape", "Afdekfolie"):
+        assert f"**{naam}**" in blok, f"{naam} niet aangeboden"
+    ids = re.findall(r"\[([A-Z]\d{4,})\]", blok)
+    assert ids and all(products.get(i) for i in ids), "aanrader zonder echt product"
+    assert "Totaal met deze aanraders" in blok
+
+    # Staat schuurpapier al op de lijst, dan wordt het niet nog eens aangeraden.
+    tekst = g.invoke({"messages": [("user", "Ik wil een deur lakken")]},
+                     {"configurable": {"thread_id": "a2"}})["messages"][-1].text
+    assert "**Schuurpapier**" not in tekst.split("## Niet vergeten")[1] and "**Ontvetter**" in tekst
+
+    # Ook bij een vage vraag komt de tip al mee.
+    tekst = g.invoke({"messages": [("user", "Ik wil gaan verven")]},
+                     {"configurable": {"thread_id": "a3"}})["messages"][-1].text
+    assert "ontvetter" in tekst and "schuurpapier" in tekst, tekst
+
+    # Het geldt voor alles wat te koop is: ook zonder klus-woorden in de vraag levert de
+    # categorie van het gekozen product aanraders op.
+    for zoek, verwacht in [("barbecue", {"Houtskool", "Aanmaakblokjes"}),
+                           ("accuboormachine", {"Boren", "Pluggen"}),
+                           ("binnendeur", {"Deurklink", "Scharnieren"})]:
+        p = agent.zoek_producten.invoke({"zoekterm": zoek})[0]
+        cat = products.get(p["product_id"])["categorie"]
+        namen = {a["naam"] for a in aanraders.aanraders_voor("Wat heb ik nodig?", [p["naam"]], [cat])}
+        assert verwacht <= namen, f"{zoek}: verwacht {verwacht}, kreeg {namen}"
+    for k in aanraders.klussen():
+        for w in k["woorden"]:
+            re.compile(w)
+
+    # Dekking: elke categorie in de winkel valt onder een regel (of staat bewust zonder),
+    # en elke aanrader vindt een echt product.
+    d = aanraders.dekking()
+    assert not d["niet_gedekt"], f"categorieën zonder aanraders-regel: {d['niet_gedekt']}"
+    assert not d["zonder_product"], f"aanraders zonder product: {d['zonder_product']}"
+    print("ok  pro-actief: schilderen, barbecue, boren, deuren ...; alle", len({p.get('category') for p in products.load_products()}),
+          "categorieën gedekt; geen dubbele; tip bij vragen")
 
 
 def test_llama_config():
@@ -154,6 +212,7 @@ if __name__ == "__main__":
     pid = test_search()
     test_graph(pid)
     test_api(pid)
+    test_aanraders()
     test_llama_config()
     test_bereken(pid)
     test_claude_request()

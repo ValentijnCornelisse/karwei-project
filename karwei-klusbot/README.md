@@ -46,6 +46,14 @@ START ──> plannen ──(klus vaag?)── ja ──> vragen stellen ──>
     prijzen of producten verzinnen; onbekende ID's, dubbele keuzes per onderdeel en
     "50 × een doos van 50 stuks" worden automatisch gecorrigeerd
   - `MemorySaver` onthoudt elk gesprek per `thread_id`, zodat je kunt doorvragen
+- **`aanraders.py`** – pro-actief, voor alles wat te koop is: onder de lijst komt een blok
+  **"Niet vergeten"** met wat je vaak vergeet, met echte producten en prijzen. Dat werkt op
+  de woorden in de vraag (schilderen → ontvetter en schuurpapier) én op de categorie van
+  elk gekozen product (barbecue → houtskool, boormachine → boren en pluggen, binnendeur →
+  klink en scharnieren). Wat al op de lijst staat, wordt niet dubbel aangeraden. Stelt de
+  bot eerst vragen, dan noemt hij deze spullen alvast. De regels staan in
+  `..\karwei-scraper\public\aanraders.json`, zodat het dashboard dezelfde lijst gebruikt.
+  Dit is code, geen taalmodel: zo wordt het nooit vergeten en kost het geen rekentijd.
 - **Waarom deze opzet?** Een klein model als Llama 8B roept tools onbetrouwbaar aan en
   verzint prijzen. Daarom doet het model hier alleen het denkwerk; zoeken en rekenen
   doet de code.

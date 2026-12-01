@@ -1,0 +1,858 @@
+{
+  "uitleg": "Pro-actieve aanraders: wat je bij een product of klus vaak vergeet. Gebruikt door het dashboard (public/app.js) en de Klusbot (karwei-klusbot/aanraders.py). Een klus geldt voor een product als de categorie begint met een van de 'categorieen', of voor een vraag als een van de 'woorden' (regex) erin staat. Elke aanrader kiest het best beoordeelde product uit 'categorie' (met 'zoekterm' in de naam, als die er is). Elke categorie in de winkel moet onder een klus of onder 'zonderAanraders' vallen; de tests controleren dat.",
+  "klussen": [
+    {
+      "klus": "muur-verven",
+      "titel": "Ga je een muur of plafond verven?",
+      "woorden": [
+        "\\bmuurverf",
+        "\\bsauzen\\b",
+        "\\bmuur (verven|schilderen)",
+        "\\bplafond (verven|schilderen|witten)",
+        "\\bvoorstrijk",
+        "\\bwoonkamer schilderen"
+      ],
+      "categorieen": [
+        "Verf/Muurverf"
+      ],
+      "aanraders": [
+        {
+          "naam": "Ontvetter",
+          "categorie": "Verf/Schildersbenodigdheden/Overige verdunning",
+          "zoekterm": "ontvetter",
+          "waarom": "Verf hecht alleen goed op een schone, vetvrije muur (vooral in keuken en hal)."
+        },
+        {
+          "naam": "Schuurpapier",
+          "categorie": "Verf/Schildersbenodigdheden/Schuurpapier",
+          "waarom": "Oneffenheden en oude verfranden licht wegschuren.",
+          "zoekterm": "schuurpapier"
+        },
+        {
+          "naam": "Verfroller",
+          "categorie": "Verf/Schildersbenodigdheden/Rollers",
+          "waarom": "Met een roller verf je een muur snel en egaal."
+        },
+        {
+          "naam": "Schilderstape",
+          "categorie": "Verf/Schildersbenodigdheden/Afplakken",
+          "zoekterm": "schilderstape",
+          "waarom": "Voor strakke randen langs plafond, kozijnen en plinten."
+        },
+        {
+          "naam": "Afdekfolie",
+          "categorie": "Verf/Schildersbenodigdheden/Afplakken",
+          "zoekterm": "afdekfolie",
+          "waarom": "Beschermt vloer en meubels tegen spetters."
+        },
+        {
+          "naam": "Muurvuller",
+          "categorie": "Verf/Schildersbenodigdheden/Vulmiddelen/Gips",
+          "waarom": "Vul gaatjes en scheurtjes eerst, anders zie je ze door de verf.",
+          "zoekterm": "muurvuller"
+        },
+        {
+          "naam": "Verfbak",
+          "categorie": "Verf/Schildersbenodigdheden/Verfbakjes",
+          "zoekterm": "verfbak",
+          "waarom": "Om de roller gelijkmatig met verf te vullen."
+        }
+      ]
+    },
+    {
+      "klus": "lakken",
+      "titel": "Ga je schilderen?",
+      "woorden": [
+        "\\bschilder",
+        "\\bverf\\b",
+        "\\bverven\\b",
+        "\\blak\\b",
+        "\\blakken\\b",
+        "\\bgrondverf",
+        "\\bkozijn",
+        "\\bdeur (verven|lakken|schilderen)"
+      ],
+      "categorieen": [
+        "Verf/Lakken",
+        "Verf/Grondverf"
+      ],
+      "aanraders": [
+        {
+          "naam": "Ontvetter",
+          "categorie": "Verf/Schildersbenodigdheden/Overige verdunning",
+          "zoekterm": "ontvetter",
+          "waarom": "Verf hecht alleen goed op een schone, vetvrije ondergrond."
+        },
+        {
+          "naam": "Schuurpapier",
+          "categorie": "Verf/Schildersbenodigdheden/Schuurpapier",
+          "waarom": "Licht opschuren geeft de nieuwe verflaag grip.",
+          "zoekterm": "schuurpapier"
+        },
+        {
+          "naam": "Kwast",
+          "categorie": "Verf/Schildersbenodigdheden/Kwasten",
+          "waarom": "Voor lakwerk op deuren, kozijnen en randen."
+        },
+        {
+          "naam": "Schilderstape",
+          "categorie": "Verf/Schildersbenodigdheden/Afplakken",
+          "zoekterm": "schilderstape",
+          "waarom": "Voor strakke randen langs glas, muur en plinten."
+        },
+        {
+          "naam": "Afdekfolie",
+          "categorie": "Verf/Schildersbenodigdheden/Afplakken",
+          "zoekterm": "afdekfolie",
+          "waarom": "Beschermt vloer en meubels tegen spetters."
+        }
+      ]
+    },
+    {
+      "klus": "schildersgereedschap",
+      "titel": "Schildersspullen nodig?",
+      "woorden": [
+        "\\bkwast",
+        "\\bverfroller",
+        "\\bverfbak"
+      ],
+      "categorieen": [
+        "Verf/Schildersbenodigdheden/Kwasten",
+        "Verf/Schildersbenodigdheden/Rollers",
+        "Verf/Schildersbenodigdheden/Verfbakjes",
+        "Verf/Schildersbenodigdheden/Afplakken",
+        "Verf/Schildersbenodigdheden/Kwastenreiniger",
+        "Verf/Schildersbenodigdheden/Overige verdunning"
+      ],
+      "aanraders": [
+        {
+          "naam": "Kwastenreiniger",
+          "categorie": "Verf/Schildersbenodigdheden/Kwastenreiniger",
+          "waarom": "Maakt kwasten en rollers na afloop weer schoon."
+        },
+        {
+          "naam": "Verfbak",
+          "categorie": "Verf/Schildersbenodigdheden/Verfbakjes",
+          "zoekterm": "verfbak",
+          "waarom": "Om de roller gelijkmatig met verf te vullen."
+        },
+        {
+          "naam": "Schilderstape",
+          "categorie": "Verf/Schildersbenodigdheden/Afplakken",
+          "zoekterm": "schilderstape",
+          "waarom": "Voor strakke randen."
+        },
+        {
+          "naam": "Afdekfolie",
+          "categorie": "Verf/Schildersbenodigdheden/Afplakken",
+          "zoekterm": "afdekfolie",
+          "waarom": "Beschermt vloer en meubels tegen spetters."
+        }
+      ]
+    },
+    {
+      "klus": "schuren",
+      "titel": "Ga je schuren?",
+      "woorden": [
+        "\\bschuren\\b",
+        "\\bschuurmachine",
+        "\\bschuurpapier"
+      ],
+      "categorieen": [
+        "Verf/Schildersbenodigdheden/Schuurpapier",
+        "Gereedschap/Accu gereedschap/Accu schuurmachine",
+        "Gereedschap/Elektrisch gereedschap accessoires/Schuuraccessoires"
+      ],
+      "aanraders": [
+        {
+          "naam": "Schuurvellen",
+          "categorie": "Gereedschap/Elektrisch gereedschap accessoires/Schuuraccessoires",
+          "waarom": "Een schuurmachine heeft passende schuurvellen nodig, in grof en fijn."
+        },
+        {
+          "naam": "Stofmasker",
+          "categorie": "Gereedschap/Veiligheid & bescherming/Persoonlijke bescherming",
+          "zoekterm": "stofmasker",
+          "waarom": "Schuurstof wil je niet inademen."
+        },
+        {
+          "naam": "Veiligheidsbril",
+          "categorie": "Gereedschap/Veiligheid & bescherming/Persoonlijke bescherming",
+          "zoekterm": "veiligheidsbril",
+          "waarom": "Houdt stof en splinters uit je ogen."
+        }
+      ]
+    },
+    {
+      "klus": "gaten-vullen",
+      "titel": "Gaten of naden vullen?",
+      "woorden": [
+        "\\bgaten\\b",
+        "\\bscheur",
+        "\\bvuller",
+        "\\bplamu",
+        "\\bnaden\\b"
+      ],
+      "categorieen": [
+        "Verf/Schildersbenodigdheden/Vulmiddelen",
+        "Verf/Schildersbenodigdheden/Plamuurmessen"
+      ],
+      "aanraders": [
+        {
+          "naam": "Plamuurmes",
+          "categorie": "Verf/Schildersbenodigdheden/Plamuurmessen",
+          "waarom": "Om de vuller glad uit te strijken.",
+          "zoekterm": "plamuurmes"
+        },
+        {
+          "naam": "Muurvuller",
+          "categorie": "Verf/Schildersbenodigdheden/Vulmiddelen/Gips",
+          "waarom": "Vult gaten en naden in muren en plafonds.",
+          "zoekterm": "muurvuller"
+        },
+        {
+          "naam": "Schuurpapier",
+          "categorie": "Verf/Schildersbenodigdheden/Schuurpapier",
+          "waarom": "Na het drogen glad schuren voor een strak resultaat.",
+          "zoekterm": "schuurpapier"
+        }
+      ]
+    },
+    {
+      "klus": "beitsen",
+      "titel": "Ga je beitsen?",
+      "woorden": [
+        "\\bbeits",
+        "\\bhoutolie"
+      ],
+      "categorieen": [
+        "Verf/Beits"
+      ],
+      "aanraders": [
+        {
+          "naam": "Schuurpapier",
+          "categorie": "Verf/Schildersbenodigdheden/Schuurpapier",
+          "waarom": "Opschuren haalt oude, losse lagen weg.",
+          "zoekterm": "schuurpapier"
+        },
+        {
+          "naam": "Kwast",
+          "categorie": "Verf/Schildersbenodigdheden/Kwasten",
+          "waarom": "Met een kwast werk je beits goed in de houtnerf."
+        },
+        {
+          "naam": "Afdekfolie",
+          "categorie": "Verf/Schildersbenodigdheden/Afplakken",
+          "zoekterm": "afdekfolie",
+          "waarom": "Houdt druppels van de grond en het terras."
+        },
+        {
+          "naam": "Handschoenen",
+          "categorie": "Gereedschap/Veiligheid & bescherming/Handschoenen",
+          "waarom": "Beits krijg je moeilijk van je handen."
+        }
+      ]
+    },
+    {
+      "klus": "gipswand",
+      "titel": "Ga je een wand of plafond met gipsplaat maken?",
+      "woorden": [
+        "\\bgipspla",
+        "\\btussenwand",
+        "\\bscheidingswand",
+        "\\bplafondpla"
+      ],
+      "categorieen": [
+        "Bouwmaterialen/Gipsplaten"
+      ],
+      "aanraders": [
+        {
+          "naam": "Gipsplaatschroeven",
+          "categorie": "IJzerwaren/Bevestigingsmaterialen/Schroeven",
+          "zoekterm": "gipsplaatschroef",
+          "waarom": "Speciale schroeven die netjes verzinken in de plaat."
+        },
+        {
+          "naam": "Houten regels",
+          "categorie": "Hout/Bouwhout/Vuren geschaafd",
+          "waarom": "Het frame waar je de platen op schroeft."
+        },
+        {
+          "naam": "Muurvuller",
+          "categorie": "Verf/Schildersbenodigdheden/Vulmiddelen/Gips",
+          "waarom": "Om de naden en schroefgaatjes dicht te maken.",
+          "zoekterm": "muurvuller"
+        },
+        {
+          "naam": "Waterpas",
+          "categorie": "Gereedschap/Meetgereedschap/Waterpassen",
+          "waarom": "Zo komt de wand recht te staan.",
+          "zoekterm": "waterpas"
+        }
+      ]
+    },
+    {
+      "klus": "timmeren",
+      "titel": "Ga je met hout aan de slag?",
+      "woorden": [
+        "\\bbouwhout",
+        "\\bbalk(en)?\\b",
+        "\\bregels?\\b",
+        "\\bconstructiepla",
+        "\\bmultiplex",
+        "\\btimmer"
+      ],
+      "categorieen": [
+        "Hout/Bouwhout"
+      ],
+      "aanraders": [
+        {
+          "naam": "Schroeven",
+          "categorie": "IJzerwaren/Bevestigingsmaterialen/Schroeven",
+          "zoekterm": "unischroef",
+          "waarom": "Om het hout stevig te verbinden."
+        },
+        {
+          "naam": "Houtboor",
+          "categorie": "Gereedschap/Elektrisch gereedschap accessoires/Boren",
+          "zoekterm": "hout",
+          "waarom": "Voorboren voorkomt dat het hout splijt."
+        },
+        {
+          "naam": "Rolmaat",
+          "categorie": "Gereedschap/Meetgereedschap/Rolbandmaten",
+          "waarom": "Twee keer meten, één keer zagen."
+        },
+        {
+          "naam": "Waterpas",
+          "categorie": "Gereedschap/Meetgereedschap/Waterpassen",
+          "waarom": "Voor rechte en waterpasse constructies.",
+          "zoekterm": "waterpas"
+        }
+      ]
+    },
+    {
+      "klus": "schutting",
+      "titel": "Bouw je een schutting?",
+      "woorden": [
+        "\\bschutting",
+        "\\btuinscherm",
+        "\\btuinafscheiding"
+      ],
+      "categorieen": [
+        "Tuin/Tuinafscheiding"
+      ],
+      "aanraders": [
+        {
+          "naam": "Schuttingpalen",
+          "categorie": "Tuin/Tuinafscheiding/Schuttingpalen",
+          "waarom": "Tussen en naast elk scherm komt een paal."
+        },
+        {
+          "naam": "Schuttingbeslag",
+          "categorie": "Tuin/Tuinafscheiding/Schutting en hekbenodigdheden",
+          "waarom": "Om de schermen aan de palen te bevestigen."
+        },
+        {
+          "naam": "Buitenbeits",
+          "categorie": "Verf/Beits/Buitenbeits",
+          "waarom": "Beschermt het hout jarenlang tegen weer en schimmel."
+        },
+        {
+          "naam": "Waterpas",
+          "categorie": "Gereedschap/Meetgereedschap/Waterpassen",
+          "waarom": "Zet de palen recht, anders loopt de schutting scheef.",
+          "zoekterm": "waterpas"
+        }
+      ]
+    },
+    {
+      "klus": "vlonder",
+      "titel": "Leg je een vlonder of terras van hout?",
+      "woorden": [
+        "\\bvlonder",
+        "\\bhouten terras",
+        "\\btuinhout",
+        "\\btuinplank",
+        "\\bdouglas"
+      ],
+      "categorieen": [
+        "Tuin/Tuinhout"
+      ],
+      "aanraders": [
+        {
+          "naam": "Tuinbalken",
+          "categorie": "Tuin/Tuinhout/Tuinpalen",
+          "waarom": "De onderbalken waar de planken op komen."
+        },
+        {
+          "naam": "Worteldoek",
+          "categorie": "Tuin/Bestrating & terras/Bestratingsbenodigdheden",
+          "zoekterm": "worteldoek",
+          "waarom": "Voorkomt onkruid onder de vlonder."
+        },
+        {
+          "naam": "Buitenbeits",
+          "categorie": "Verf/Beits/Buitenbeits",
+          "waarom": "Beschermt het hout tegen weer en schimmel."
+        },
+        {
+          "naam": "Schroeven",
+          "categorie": "IJzerwaren/Bevestigingsmaterialen/Schroeven",
+          "zoekterm": "rvs",
+          "waarom": "Om de planken op de balken vast te zetten."
+        }
+      ]
+    },
+    {
+      "klus": "bestrating",
+      "titel": "Ga je bestraten of grind leggen?",
+      "woorden": [
+        "\\bgrind",
+        "\\bsplit\\b",
+        "\\bbestrat",
+        "\\bstoeptegel",
+        "\\bterrastegel"
+      ],
+      "categorieen": [
+        "Tuin/Bestrating & terras"
+      ],
+      "aanraders": [
+        {
+          "naam": "Worteldoek",
+          "categorie": "Tuin/Bestrating & terras/Bestratingsbenodigdheden",
+          "zoekterm": "worteldoek",
+          "waarom": "Houdt onkruid tegen onder grind en tegels."
+        },
+        {
+          "naam": "Voegzand",
+          "categorie": "Tuin/Bestrating & terras/Bestratingsbenodigdheden",
+          "zoekterm": "voegzand",
+          "waarom": "Vult de voegen en houdt tegels op hun plek."
+        },
+        {
+          "naam": "Werkhandschoenen",
+          "categorie": "Gereedschap/Veiligheid & bescherming/Handschoenen",
+          "waarom": "Stenen en grind zijn ruw voor je handen."
+        }
+      ]
+    },
+    {
+      "klus": "barbecue",
+      "titel": "Ga je barbecueën?",
+      "woorden": [
+        "\\bbarbecue",
+        "\\bbbq\\b",
+        "\\bkamado",
+        "\\bgrill"
+      ],
+      "categorieen": [
+        "Tuin/Barbecues & brandstoffen"
+      ],
+      "aanraders": [
+        {
+          "naam": "Houtskool",
+          "categorie": "Tuin/Barbecues & brandstoffen/Houtskool",
+          "zoekterm": "houtskool",
+          "waarom": "Zonder brandstof geen barbecue."
+        },
+        {
+          "naam": "Aanmaakblokjes",
+          "categorie": "Tuin/Barbecues & brandstoffen/Houtskool",
+          "zoekterm": "aanmaak",
+          "waarom": "Om de houtskool makkelijk aan te steken."
+        },
+        {
+          "naam": "Barbecuehoes",
+          "categorie": "Tuin/Barbecues & brandstoffen/Barbecue accessoires",
+          "zoekterm": "hoes",
+          "waarom": "Beschermt je barbecue tegen regen en roest."
+        },
+        {
+          "naam": "Barbecuehandschoen",
+          "categorie": "Tuin/Barbecues & brandstoffen/Barbecue accessoires",
+          "zoekterm": "barbecuehandschoen",
+          "waarom": "Een barbecue wordt erg heet."
+        }
+      ]
+    },
+    {
+      "klus": "vloer-leggen",
+      "titel": "Ga je een vloer leggen?",
+      "woorden": [
+        "\\blaminaat",
+        "\\bpvc[- ]?vloer",
+        "\\bklik[- ]?pvc",
+        "\\bvloer leggen",
+        "\\bondervloer",
+        "\\bplint"
+      ],
+      "categorieen": [
+        "Vloeren",
+        "Ontdek alles over laminaat"
+      ],
+      "aanraders": [
+        {
+          "naam": "Ondervloer",
+          "categorie": "Vloeren/Ondervloeren",
+          "waarom": "Dempt geluid en vangt kleine oneffenheden op.",
+          "zoekterm": "ondervloer"
+        },
+        {
+          "naam": "Plinten",
+          "categorie": "Vloeren/Plinten",
+          "waarom": "Werken de randen langs de muur netjes af."
+        },
+        {
+          "naam": "Rolmaat",
+          "categorie": "Gereedschap/Meetgereedschap/Rolbandmaten",
+          "waarom": "Meet de ruimte op voor je vloer en plinten koopt."
+        }
+      ]
+    },
+    {
+      "klus": "boren-ophangen",
+      "titel": "Ga je boren of iets ophangen?",
+      "woorden": [
+        "\\bophangen\\b",
+        "\\bboren\\b",
+        "\\bboormachine",
+        "\\bwandplank",
+        "\\bplankdrager",
+        "\\bschroeven\\b",
+        "\\bpluggen\\b"
+      ],
+      "categorieen": [
+        "Gereedschap/Accu gereedschap/Accuboormachines",
+        "Gereedschap/Elektrisch gereedschap/Boormachines",
+        "Gereedschap/Elektrisch gereedschap accessoires/Boren",
+        "Gereedschap/Elektrisch gereedschap accessoires/Bits",
+        "IJzerwaren/Bevestigingsmaterialen",
+        "Woondecoratie/Wandplanken"
+      ],
+      "aanraders": [
+        {
+          "naam": "Boren",
+          "categorie": "Gereedschap/Elektrisch gereedschap accessoires/Boren",
+          "waarom": "Een boormachine wordt zonder boren geleverd; voor steen heb je een steenboor nodig."
+        },
+        {
+          "naam": "Pluggen",
+          "categorie": "IJzerwaren/Bevestigingsmaterialen/Pluggen",
+          "waarom": "Zonder plug houdt een schroef niet in steen of gips.",
+          "zoekterm": "universeelplug"
+        },
+        {
+          "naam": "Schroeven",
+          "categorie": "IJzerwaren/Bevestigingsmaterialen/Schroeven",
+          "zoekterm": "unischroef",
+          "waarom": "Passend bij de pluggen."
+        },
+        {
+          "naam": "Bits",
+          "categorie": "Gereedschap/Elektrisch gereedschap accessoires/Bits",
+          "waarom": "Om schroeven met de machine in te draaien."
+        },
+        {
+          "naam": "Waterpas",
+          "categorie": "Gereedschap/Meetgereedschap/Waterpassen",
+          "waarom": "Zo hangt het recht.",
+          "zoekterm": "waterpas"
+        }
+      ]
+    },
+    {
+      "klus": "deuren",
+      "titel": "Ga je een deur plaatsen?",
+      "woorden": [
+        "\\bbinnendeur",
+        "\\bdeur (plaatsen|ophangen|vervangen)",
+        "\\bdeurklink",
+        "\\bscharnier"
+      ],
+      "categorieen": [
+        "Deuren"
+      ],
+      "aanraders": [
+        {
+          "naam": "Deurklink",
+          "categorie": "Deuren/Deurbeslag & raambeslag/Deurklinken",
+          "waarom": "Een nieuwe deur wordt zonder klink geleverd."
+        },
+        {
+          "naam": "Scharnieren",
+          "categorie": "Deuren/Deurbeslag & raambeslag/Scharnieren",
+          "waarom": "Om de deur in het kozijn te hangen.",
+          "zoekterm": "scharnier"
+        },
+        {
+          "naam": "Rolmaat",
+          "categorie": "Gereedschap/Meetgereedschap/Rolbandmaten",
+          "waarom": "Meet het kozijn op voor je een deur koopt."
+        }
+      ]
+    },
+    {
+      "klus": "sanitair",
+      "titel": "Werk je in de badkamer?",
+      "woorden": [
+        "\\bbadkraan",
+        "\\bdouche",
+        "\\bkraan\\b",
+        "\\bbadkamer",
+        "\\bkitten\\b",
+        "\\bsanitairkit"
+      ],
+      "categorieen": [
+        "Sanitair",
+        "Verf/Lijmen & kitten/Kitten"
+      ],
+      "aanraders": [
+        {
+          "naam": "Sanitairkit",
+          "categorie": "Verf/Lijmen & kitten/Kitten/Sanitairkit",
+          "waarom": "Houdt naden rond bad en douche waterdicht.",
+          "zoekterm": "sanitairkit"
+        },
+        {
+          "naam": "Ontvetter",
+          "categorie": "Verf/Schildersbenodigdheden/Overige verdunning",
+          "zoekterm": "ontvetter",
+          "waarom": "Kit hecht alleen op een schone, vetvrije naad."
+        }
+      ]
+    },
+    {
+      "klus": "afvoer",
+      "titel": "Leg je een afvoer of riolering aan?",
+      "woorden": [
+        "\\briool",
+        "\\briolering",
+        "\\bafvoer",
+        "\\bpvc[- ]?buis",
+        "\\bregenpijp"
+      ],
+      "categorieen": [
+        "Bouwmaterialen/(Hemel)waterafvoer",
+        "Verf/Lijmen & kitten/Lijmen/PVC lijm"
+      ],
+      "aanraders": [
+        {
+          "naam": "PVC-lijm",
+          "categorie": "Verf/Lijmen & kitten/Lijmen/PVC lijm",
+          "zoekterm": "pvc lijm",
+          "waarom": "PVC-buizen en hulpstukken lijm je waterdicht aan elkaar."
+        },
+        {
+          "naam": "Rolmaat",
+          "categorie": "Gereedschap/Meetgereedschap/Rolbandmaten",
+          "waarom": "Meet de lengtes op voor je gaat zagen."
+        },
+        {
+          "naam": "Werkhandschoenen",
+          "categorie": "Gereedschap/Veiligheid & bescherming/Handschoenen",
+          "waarom": "Beschermt je handen tegen lijm en scherpe randen."
+        }
+      ]
+    },
+    {
+      "klus": "dakgoot",
+      "titel": "Werk je aan de dakgoot?",
+      "woorden": [
+        "\\bdakgoot",
+        "\\bgoot\\b",
+        "\\bgoten\\b",
+        "\\blekkage"
+      ],
+      "categorieen": [
+        "Bouwmaterialen/Dakbedekking & goten"
+      ],
+      "aanraders": [
+        {
+          "naam": "Goot- en dakreparatie",
+          "categorie": "Bouwmaterialen/Dakbedekking & goten/Dak- en gootreparatie",
+          "waarom": "Om lekkende naden en hoeken af te dichten.",
+          "zoekterm": "goot"
+        },
+        {
+          "naam": "PVC-lijm",
+          "categorie": "Verf/Lijmen & kitten/Lijmen/PVC lijm",
+          "zoekterm": "pvc lijm",
+          "waarom": "Voor de aansluiting van de regenpijp."
+        },
+        {
+          "naam": "Waterpas",
+          "categorie": "Gereedschap/Meetgereedschap/Waterpassen",
+          "waarom": "Een goot moet licht aflopen naar de afvoer.",
+          "zoekterm": "waterpas"
+        }
+      ]
+    },
+    {
+      "klus": "metselen",
+      "titel": "Ga je metselen?",
+      "woorden": [
+        "\\bmetsel",
+        "\\bbaksteen",
+        "\\bbakstenen",
+        "\\bcellenbeton",
+        "\\bmuurtje"
+      ],
+      "categorieen": [
+        "Bouwmaterialen/Bouwstenen",
+        "Bouwmaterialen/Cement, mortel & zand"
+      ],
+      "aanraders": [
+        {
+          "naam": "Metselmortel",
+          "categorie": "Bouwmaterialen/Cement, mortel & zand/Mortel",
+          "zoekterm": "metselmortel",
+          "waarom": "Hiermee zet je de stenen vast."
+        },
+        {
+          "naam": "Waterpas",
+          "categorie": "Gereedschap/Meetgereedschap/Waterpassen",
+          "waarom": "Elke laag moet recht liggen.",
+          "zoekterm": "waterpas"
+        },
+        {
+          "naam": "Werkhandschoenen",
+          "categorie": "Gereedschap/Veiligheid & bescherming/Handschoenen",
+          "waarom": "Mortel is slecht voor je huid."
+        }
+      ]
+    },
+    {
+      "klus": "verlichting",
+      "titel": "Ga je een lamp ophangen?",
+      "woorden": [
+        "\\blamp",
+        "\\bverlichting",
+        "\\bbuitenlamp",
+        "\\bspot(je)?s?\\b"
+      ],
+      "categorieen": [
+        "Verlichting/Buiten- & tuinverlichting"
+      ],
+      "aanraders": [
+        {
+          "naam": "LED-lamp",
+          "categorie": "Verlichting/Lichtbronnen/LED lampen",
+          "waarom": "Veel armaturen worden zonder lamp geleverd.",
+          "zoekterm": "e27"
+        },
+        {
+          "naam": "Pluggen",
+          "categorie": "IJzerwaren/Bevestigingsmaterialen/Pluggen",
+          "waarom": "Om de lamp stevig aan de muur te bevestigen.",
+          "zoekterm": "universeelplug"
+        }
+      ]
+    },
+    {
+      "klus": "kerstverlichting",
+      "titel": "Kerstverlichting ophangen?",
+      "woorden": [
+        "\\bkerst"
+      ],
+      "categorieen": [
+        "Kerst"
+      ],
+      "aanraders": [
+        {
+          "naam": "Verlengsnoer",
+          "categorie": "Elektra/Verlengmaterialen/Verlengsnoeren",
+          "waarom": "Het stopcontact zit vaak net te ver weg."
+        },
+        {
+          "naam": "Batterijen",
+          "categorie": "Elektra/Batterijen en batterijladers/Batterijen",
+          "waarom": "Voor verlichting op batterijen.",
+          "zoekterm": "batterij aa"
+        }
+      ]
+    },
+    {
+      "klus": "batterijen",
+      "titel": "Batterijen nodig?",
+      "woorden": [
+        "\\bbatterij"
+      ],
+      "categorieen": [
+        "Elektra/Batterijen en batterijladers"
+      ],
+      "aanraders": [
+        {
+          "naam": "Batterijlader",
+          "categorie": "Elektra/Batterijen en batterijladers/Batterijladers",
+          "waarom": "Oplaadbare batterijen zijn goedkoper als je ze vaak gebruikt."
+        },
+        {
+          "naam": "Batterijen",
+          "categorie": "Elektra/Batterijen en batterijladers/Batterijen",
+          "waarom": "Houd een voorraad in huis.",
+          "zoekterm": "batterij aa"
+        }
+      ]
+    },
+    {
+      "klus": "stofzuigen",
+      "titel": "Een nieuwe stofzuiger?",
+      "woorden": [
+        "\\bstofzuiger"
+      ],
+      "categorieen": [
+        "Huishoudelijk/Huishoudelijke apparaten/Stofzuigers"
+      ],
+      "aanraders": [
+        {
+          "naam": "Stofzuigerzakken of filter",
+          "categorie": "Huishoudelijk/Schoonmaakmiddelen & benodigdheden/Stofzuigerbenodigdheden",
+          "waarom": "Controleer of je stofzuiger zakken of filters nodig heeft."
+        }
+      ]
+    }
+  ],
+  "zonderAanraders": [
+    {
+      "categorie": "Alle acties, aanbiedingen & kortingen",
+      "reden": "Mix van allerlei producten; de aanraders komen van hun eigen categorie."
+    },
+    {
+      "categorie": "Gereedschap/Veiligheid & bescherming",
+      "reden": "Dit zijn zelf aanraders bij andere klussen."
+    },
+    {
+      "categorie": "Gereedschap/Meetgereedschap",
+      "reden": "Dit zijn zelf aanraders bij andere klussen."
+    },
+    {
+      "categorie": "Verlichting/Lichtbronnen",
+      "reden": "Dit zijn zelf aanraders bij lampen."
+    },
+    {
+      "categorie": "Huishoudelijk/Schoonmaakmiddelen & benodigdheden",
+      "reden": "Dit zijn zelf aanraders bij stofzuigers."
+    },
+    {
+      "categorie": "Huishoudelijk/Huishoudtrappen",
+      "reden": "Een trap heeft niets extra nodig."
+    },
+    {
+      "categorie": "Woondecoratie/Opbergen",
+      "reden": "Opbergdozen hebben niets extra nodig."
+    },
+    {
+      "categorie": "Ventilatie & verwarming/Kachels & haarden",
+      "reden": "Een elektrische kachel heeft niets extra nodig en hoort niet aan een verlengsnoer of tijdschakelklok (brandgevaar)."
+    },
+    {
+      "categorie": "Tuin/Buitenelektra",
+      "reden": "Hier staat geen bruikbaar product in de data (alleen een smart-home box)."
+    },
+    {
+      "categorie": "Elektra/Verlengmaterialen",
+      "reden": "Dit zijn zelf aanraders bij kerstverlichting."
+    }
+  ]
+}

@@ -15,6 +15,10 @@ Schoolproject. Het bestaat uit twee delen die samenwerken:
 - **Productfeed importeren** (XML, CSV, JSON, gzip), met automatische kolomherkenning.
 - **Actiecontrole elke maandag** via een Windows-taak. Verlopen acties worden
   gemarkeerd en acties die lang niet gecontroleerd zijn, worden gemeld.
+- **Pro-actief "Niet vergeten"** voor alles wat te koop is: bij verf ook ontvetter en
+  schuurpapier, bij een barbecue houtskool, bij een boormachine boren en pluggen, bij een
+  deur een klink. Elke categorie in de winkel heeft een regel; een test bewaakt dat.
+- **Organische, rustige vormgeving**: zachte vormen, warme kleuren en vloeiende animaties.
 - **Klusbot** in een chatvenster rechtsonder in het dashboard. Het taalmodel bedenkt de
   onderdelen van een klus en kiest producten. Prijzen en totalen rekent de code uit de
   data, zodat het model geen prijzen kan verzinnen.
