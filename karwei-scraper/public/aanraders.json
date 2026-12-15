@@ -515,6 +515,10 @@
       "titel": "Ga je boren of iets ophangen?",
       "woorden": [
         "\\bophangen\\b",
+        "\\b(op)?hangen\\b",
+        "\\baan de (muur|wand)\\b",
+        "\\bschilderij",
+        "\\bspiegel\\b",
         "\\bboren\\b",
         "\\bboormachine",
         "\\bwandplank",

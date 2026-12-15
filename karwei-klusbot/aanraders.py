@@ -5,7 +5,7 @@ wie een barbecue kiest, houtskool en een hoes; bij een boormachine boren en plug
 
 Het werkt voor alles wat te koop is:
 - op de woorden in de vraag ("ik wil mijn schutting ..."), en
-- op de categorie van elk product dat op de boodschappenlijst komt.
+- als de vraag geen klus noemt: op de categorie van elk product dat op de boodschappenlijst komt.
 
 De regels staan in karwei-scraper/public/aanraders.json, zodat het dashboard en de Klusbot
 dezelfde lijst gebruiken. Elke categorie in de winkel valt onder een regel of staat bewust
@@ -59,8 +59,16 @@ def klussen_voor_categorie(categorie: str) -> list[dict]:
 
 
 def herken_klussen(tekst: str = "", categorieen: list[str] | None = None) -> list[dict]:
-    """Klussen uit de vraag eerst, dan uit de categorieën van de gekozen producten."""
+    """De klussen die bij de vraag horen.
+
+    Noemt de klant zelf een klus ("plank ophangen", "schilderen"), dan tellen alleen die.
+    Pas als de vraag geen klus herkent, kijken we naar de categorieën van de gekozen producten.
+    Zo loopt een verkeerde productkeuze van het taalmodel (bijv. een tuinplank bij een
+    wandplank) niet door in de aanraders (geen tuinbalken en worteldoek bij een wandplank).
+    """
     uit = klussen_voor_tekst(tekst)
+    if uit:
+        return uit
     for c in categorieen or []:
         uit += [k for k in klussen_voor_categorie(c) if k not in uit]
     return uit

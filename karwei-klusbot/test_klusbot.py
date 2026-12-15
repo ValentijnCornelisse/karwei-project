@@ -135,6 +135,14 @@ def test_aanraders():
         cat = products.get(p["product_id"])["categorie"]
         namen = {a["naam"] for a in aanraders.aanraders_voor("Wat heb ik nodig?", [p["naam"]], [cat])}
         assert verwacht <= namen, f"{zoek}: verwacht {verwacht}, kreeg {namen}"
+    # Kiest het taalmodel een verkeerd product (tuinplank bij een wandplank), dan volgen de
+    # aanraders de vraag van de klant en niet die verkeerde keuze.
+    fout = [p for p in (products.get("B222609"), products.get("B772556")) if p]
+    namen = {a["naam"] for a in aanraders.aanraders_voor(
+        "Ik wil een plank aan de muur hangen. Wat heb ik nodig?",
+        [p["naam"] for p in fout], [p["categorie"] for p in fout])}
+    assert {"Boren", "Pluggen"} <= namen, namen
+    assert not namen & {"Tuinbalken", "Worteldoek", "Buitenbeits"}, namen
     for k in aanraders.klussen():
         for w in k["woorden"]:
             re.compile(w)
